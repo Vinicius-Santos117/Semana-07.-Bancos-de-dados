@@ -68,14 +68,12 @@ def index():
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.name.data).first()
         if user is None:
-            # garantir que a role "User" existe
             role_user = Role.query.filter_by(name='User').first()
             if role_user is None:
                 role_user = Role(name='User')
                 db.session.add(role_user)
                 db.session.commit()
 
-            # criar usuário já com role "User"
             user = User(username=form.name.data, role=role_user)
             db.session.add(user)
             db.session.commit()
@@ -85,7 +83,6 @@ def index():
         session['name'] = form.name.data
         return redirect(url_for('index'))
 
-    # buscar todos os usuários para exibir na home
     users = User.query.all()
     return render_template(
         'index.html',
