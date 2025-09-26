@@ -12,7 +12,7 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'hard to guess string'
-app.config['SQLALCHEMY_DATABASE_URI'] =\
+app.config['SQLALCHEMY_DATABASE_URI'] = \
     'sqlite:///' + os.path.join(basedir, 'data.sqlite')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -68,7 +68,15 @@ def index():
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.name.data).first()
         if user is None:
-            user = User(username=form.name.data)
+            # garantir que a role "User" existe
+            role_user = Role.query.filter_by(name='User').first()
+            if role_user is None:
+                role_user = Role(name='User')
+                db.session.add(role_user)
+                db.session.commit()
+
+            # criar usuário já com role "User"
+            user = User(username=form.name.data, role=role_user)
             db.session.add(user)
             db.session.commit()
             session['known'] = False
@@ -76,5 +84,13 @@ def index():
             session['known'] = True
         session['name'] = form.name.data
         return redirect(url_for('index'))
-    return render_template('index.html', form=form, name=session.get('name'),
-                           known=session.get('known', False))
+
+    # buscar todos os usuários para exibir na home
+    users = User.query.all()
+    return render_template(
+        'index.html',
+        form=form,
+        name=session.get('name'),
+        known=session.get('known', False),
+        users=users
+    )

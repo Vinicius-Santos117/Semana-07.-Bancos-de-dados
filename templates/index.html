@@ -12,5 +12,30 @@
     <p>Happy to see you again!</p>
     {% endif %}
 </div>
+
+<!-- Formulário -->
 {{ wtf.quick_form(form) }}
+
+<hr>
+
+<!-- Lista de Usuários (cópia exata do user_list.html) -->
+<h2>Lista de Usuários</h2>
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Função</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.role.name if user.role else 'Sem role' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}
